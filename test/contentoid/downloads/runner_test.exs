@@ -531,8 +531,9 @@ defmodule Contentoid.Downloads.RunnerTest do
     end
 
     test "one that runs only on files is skipped when there are none; a disabled one never runs" do
-      on_files = post_processor_fixture(%{image: "fake/post:on-files", trigger: :new_files})
-      always = post_processor_fixture(%{image: "fake/post:always", trigger: :always})
+      # Priorities set the steps' order; equal ones would fall back to the fixtures' random names.
+      on_files = post_processor_fixture(%{image: "fake/post:on-files", trigger: :new_files, priority: 2})
+      always = post_processor_fixture(%{image: "fake/post:always", trigger: :always, priority: 1})
       disabled = post_processor_fixture(%{image: "fake/post:disabled", trigger: :always, enabled: false})
       downloader = downloader_fixture(%{post_processor_assignments: assignments([on_files, always, disabled])})
       download = download_fixture(%{downloader_id: downloader.id, url: "https://example.com/nothing"})

@@ -412,7 +412,9 @@ defmodule Contentoid.DownloadsTest do
       assert {:error, :not_found} = Downloads.delete_item(image.id)
       assert {:error, :not_found} = Downloads.delete_item("not-a-uuid")
       assert Downloads.delete_items(nil) == []
-      refute_receive {:items_removed, _ids}
+      # The topic is shared with async tests deleting records of their own; nothing removed here
+      # would be broadcast as an empty list.
+      refute_receive {:items_removed, []}
     end
   end
 
