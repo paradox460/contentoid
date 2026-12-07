@@ -13,7 +13,7 @@ all: Listing<Image> = new {
   new Image {
     file = "contentoid"
     package = "contentoid"
-    description = "Hand Contentoid a URL; a downloader fetches it in its own container."
+    description = "Automated url downloader and queue, for use with tools like gallery-dl, aria2c, yt-dlp, and more."
     context = "."
     on {
       push {
