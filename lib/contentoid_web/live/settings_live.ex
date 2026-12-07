@@ -125,11 +125,6 @@ defmodule ContentoidWeb.SettingsLive do
       <section id="settings-page">
         <.header>
           {gettext("Settings")}
-          <:subtitle>
-            {gettext(
-              "How downloads run. Saved changes apply to downloads that start afterwards; the download limit applies at once."
-            )}
-          </:subtitle>
         </.header>
 
         <.form

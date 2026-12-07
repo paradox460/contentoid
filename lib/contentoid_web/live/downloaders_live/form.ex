@@ -205,11 +205,6 @@ defmodule ContentoidWeb.DownloadersLive.Form do
       <section id="downloader-page">
         <.header>
           {@page_title}
-          <:subtitle>
-            {gettext(
-              "Runs a shell script in a Docker image for every URL its pattern matches, or for a schedule's arguments."
-            )}
-          </:subtitle>
         </.header>
 
         <.form

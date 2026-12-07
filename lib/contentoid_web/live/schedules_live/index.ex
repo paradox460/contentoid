@@ -104,11 +104,6 @@ defmodule ContentoidWeb.SchedulesLive.Index do
       <section id="schedules-page">
         <.header>
           {gettext("Schedules")}
-          <:subtitle>
-            {gettext(
-              "URLs downloaded again on a schedule, to pick up what's new, and downloaders that find their own content, run with their arguments."
-            )}
-          </:subtitle>
           <:actions>
             <.button variant="primary" navigate={~p"/schedules/new"}>
               <.lucide name="plus" /> {gettext("New schedule")}

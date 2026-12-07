@@ -65,11 +65,6 @@ defmodule ContentoidWeb.PostProcessorsLive.Index do
       <section id="post-processors-page">
         <.header>
           {gettext("Post-processors")}
-          <:subtitle>
-            {gettext(
-              "Scripts run after a download succeeds, highest priority first: the downloader's and the schedule's together."
-            )}
-          </:subtitle>
           <:actions>
             <.button variant="primary" navigate={~p"/post-processors/new"}>
               <.lucide name="plus" /> {gettext("New post-processor")}

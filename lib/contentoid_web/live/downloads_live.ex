@@ -798,9 +798,6 @@ defmodule ContentoidWeb.DownloadsLive do
       <section id="downloads-page">
         <.header>
           {gettext("Downloads")}
-          <:subtitle>
-            {gettext("Each URL goes to one downloader, which runs it in its own container.")}
-          </:subtitle>
         </.header>
 
         <p :if={@docker_problem} id="docker-problem" class="downloads-notice" role="alert">
@@ -872,9 +869,6 @@ defmodule ContentoidWeb.DownloadsLive do
         >
           <div class="downloads-section-head">
             <h2 id="download-queue-heading">{gettext("Queue")}</h2>
-            <span class="downloads-section-note">
-              {gettext("Running first, then what runs next. Drag a waiting download to reorder.")}
-            </span>
             <.button
               id="queue-pause"
               size="sm"

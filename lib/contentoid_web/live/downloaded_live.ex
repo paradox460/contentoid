@@ -96,9 +96,6 @@ defmodule ContentoidWeb.DownloadedLive do
       <section id="downloaded-page">
         <.header>
           {gettext("Downloaded")}
-          <:subtitle>
-            {gettext("Every downloaded file, with the URL of what it is.")}
-          </:subtitle>
           <:actions>
             <.button
               :if={@items?}

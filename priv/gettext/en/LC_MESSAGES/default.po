@@ -56,11 +56,6 @@ msgstr ""
 msgid "+ up to %{duration}"
 msgstr ""
 
-#: lib/contentoid_web/live/downloaders_live/index.ex
-#, elixir-autogen, elixir-format
-msgid "A URL goes to the highest-priority enabled downloader whose pattern matches it. One that takes arguments is started only by a schedule."
-msgstr ""
-
 #: lib/contentoid_web/live/downloaders_live/form.ex
 #, elixir-autogen, elixir-format
 msgid "A URL its pattern matches"
@@ -370,11 +365,6 @@ msgstr ""
 msgid "Drag to reorder"
 msgstr ""
 
-#: lib/contentoid_web/live/downloads_live.ex
-#, elixir-autogen, elixir-format
-msgid "Each URL goes to one downloader, which runs it in its own container."
-msgstr ""
-
 #: lib/contentoid_web/live/downloaders_live/index.ex
 #: lib/contentoid_web/live/post_processors_live/index.ex
 #: lib/contentoid_web/live/schedules_live/index.ex
@@ -451,11 +441,6 @@ msgstr ""
 #: lib/contentoid_web/live/downloaders_live/form.ex
 #, elixir-autogen, elixir-format
 msgid "Host paths bound into the container, such as a tool's config directory. They must exist."
-msgstr ""
-
-#: lib/contentoid_web/live/settings_live.ex
-#, elixir-autogen, elixir-format
-msgid "How downloads run. Saved changes apply to downloads that start afterwards; the download limit applies at once."
 msgstr ""
 
 #: lib/contentoid_web/live/downloaders_live/index.ex
@@ -807,21 +792,6 @@ msgstr ""
 msgid "Run now"
 msgstr ""
 
-#: lib/contentoid_web/live/downloads_live.ex
-#, elixir-autogen, elixir-format
-msgid "Running first, then what runs next. Drag a waiting download to reorder."
-msgstr ""
-
-#: lib/contentoid_web/live/downloaders_live/form.ex
-#, elixir-autogen, elixir-format
-msgid "Runs a shell script in a Docker image for every URL its pattern matches, or for a schedule's arguments."
-msgstr ""
-
-#: lib/contentoid_web/live/post_processors_live/form.ex
-#, elixir-autogen, elixir-format
-msgid "Runs a shell script in a Docker image on a download's files once it succeeds."
-msgstr ""
-
 #: lib/contentoid_web/live/downloaders_live/form.ex
 #: lib/contentoid_web/live/downloads_live.ex
 #: lib/contentoid_web/live/post_processors_live/form.ex
@@ -861,11 +831,6 @@ msgstr ""
 #: lib/contentoid_web/live/post_processors_live/form.ex
 #, elixir-autogen, elixir-format
 msgid "Script (/bin/sh -c)"
-msgstr ""
-
-#: lib/contentoid_web/live/post_processors_live/index.ex
-#, elixir-autogen, elixir-format
-msgid "Scripts run after a download succeeds, highest priority first: the downloader's and the schedule's together."
 msgstr ""
 
 #: lib/contentoid_web/components/layouts.ex
@@ -1005,11 +970,6 @@ msgstr ""
 msgid "URL pattern (regex; (?i) for any case)"
 msgstr ""
 
-#: lib/contentoid_web/live/schedules_live/index.ex
-#, elixir-autogen, elixir-format
-msgid "URLs downloaded again on a schedule, to pick up what's new, and downloaders that find their own content, run with their arguments."
-msgstr ""
-
 #: lib/contentoid_web/live/downloads_live.ex
 #, elixir-autogen, elixir-format
 msgid "URLs, one per line (⌘/Ctrl+Enter to queue)"
@@ -1131,16 +1091,6 @@ msgstr ""
 #: lib/contentoid/downloads/runner.ex
 #, elixir-autogen, elixir-format
 msgid "the output directory %{dir} doesn't exist"
-msgstr ""
-
-#: lib/contentoid_web/live/schedules_live/form.ex
-#, elixir-autogen, elixir-format
-msgid "Downloads a URL again on a schedule, or runs an arguments downloader with its arguments. Each run is an ordinary download."
-msgstr ""
-
-#: lib/contentoid_web/live/downloaded_live.ex
-#, elixir-autogen, elixir-format
-msgid "Every downloaded file, with the URL of what it is."
 msgstr ""
 
 #: lib/contentoid_web/live/downloads_live.ex

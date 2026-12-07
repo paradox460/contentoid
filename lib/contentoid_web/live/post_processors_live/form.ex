@@ -150,9 +150,6 @@ defmodule ContentoidWeb.PostProcessorsLive.Form do
       <section id="post-processor-page">
         <.header>
           {@page_title}
-          <:subtitle>
-            {gettext("Runs a shell script in a Docker image on a download's files once it succeeds.")}
-          </:subtitle>
         </.header>
 
         <.form

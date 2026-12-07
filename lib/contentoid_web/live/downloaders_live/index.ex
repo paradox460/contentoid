@@ -80,11 +80,6 @@ defmodule ContentoidWeb.DownloadersLive.Index do
       <section id="downloaders-page">
         <.header>
           {gettext("Downloaders")}
-          <:subtitle>
-            {gettext(
-              "A URL goes to the highest-priority enabled downloader whose pattern matches it. One that takes arguments is started only by a schedule."
-            )}
-          </:subtitle>
           <:actions>
             <.button variant="primary" navigate={~p"/downloaders/new"}>
               <.lucide name="plus" /> {gettext("New downloader")}

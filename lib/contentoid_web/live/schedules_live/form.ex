@@ -160,11 +160,6 @@ defmodule ContentoidWeb.SchedulesLive.Form do
       <section id="schedule-page">
         <.header>
           {@page_title}
-          <:subtitle>
-            {gettext(
-              "Downloads a URL again on a schedule, or runs an arguments downloader with its arguments. Each run is an ordinary download."
-            )}
-          </:subtitle>
         </.header>
 
         <.form

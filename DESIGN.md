@@ -68,7 +68,7 @@ base06, base07 and base0F are in the palette for completeness; no semantic token
 |---|---|---|
 | `--background` | base00 | the page |
 | `--foreground` | base05 | all running text |
-| `--muted-foreground` | dark: base03; light: base04 mixed 60% toward base05 | secondary text: subtitles, table headers, idle controls |
+| `--muted-foreground` | dark: base03; light: base04 mixed 60% toward base05 | secondary text: notes, table headers, idle controls |
 | `--surface-1` | base00 | the base layer; inputs and floating notices sit on it |
 | `--surface-2` | base01 | raised chrome (the header bar), hover, zebra rows |
 | `--surface-3` | base02 | selected or pressed; `::selection` |
@@ -120,7 +120,7 @@ on phones). Coarse pointers get `--touch-target` (44px) hit areas.
   rule on its left edge, `--foreground` text); the rest are `--muted-foreground` until hovered.
   Groups of items get a small uppercase heading when the list grows past a handful.
 - **Page pane**, right, takes the remaining width on `--background` and scrolls on its own, so the
-  navigation pane stays put. A page opens with `<.header>` (title, optional subtitle and actions)
+  navigation pane stays put. A page opens with `<.header>` (a title, and optional actions)
   and puts everything else below it.
 - **Phones** (`--phone`): the page pane takes the full width and the navigation pane becomes a
   drawer from the left (Popover API, so Escape and outside clicks close it), opened by the menu

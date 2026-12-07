@@ -614,7 +614,6 @@ defmodule ContentoidWeb.CoreComponents do
   Renders a header with title.
   """
   slot :inner_block, required: true
-  slot :subtitle
   slot :actions
 
   def header(assigns) do
@@ -635,12 +634,6 @@ defmodule ContentoidWeb.CoreComponents do
         font-weight: 700;
       }
 
-      .header-subtitle {
-        margin: var(--size-1) 0 0;
-        max-inline-size: none;
-        color: var(--muted-foreground);
-      }
-
       .header-actions {
         flex: 0 0 auto;
         display: flex;
@@ -648,10 +641,7 @@ defmodule ContentoidWeb.CoreComponents do
       }
     </style>
     <header>
-      <div>
-        <h1 class="header-title">{render_slot(@inner_block)}</h1>
-        <p :if={@subtitle != []} class="header-subtitle">{render_slot(@subtitle)}</p>
-      </div>
+      <h1 class="header-title">{render_slot(@inner_block)}</h1>
       <div :if={@actions != []} class="header-actions">{render_slot(@actions)}</div>
     </header>
     """
