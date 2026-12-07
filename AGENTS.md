@@ -199,9 +199,11 @@ radius, flat surfaces, Iosevka, icon stroke width) and the contrast constraints 
   post-processor's (`PostProcessors.for_download/1`).
 - They run in the same Oban job after the downloader exits 0 (`Runner`): the download moves to phase
   `:post_processing` with `output_dir` recorded, and each gets its arguments as `"$@"` (and
-  `CONTENTOID_ARGUMENTS`), the current files in `CONTENTOID_FILES` (one per line), its binds in
-  `CONTENTOID_MOUNTS` (host, tab, container path; output first) for scripts taking host paths, the
-  output directory at `/contentoid/output` (no mount or volume may be under `/contentoid`). Scripts
+  `CONTENTOID_ARGUMENTS`), the current files in a read-only file at `/contentoid/files`, one path
+  per line, named by `CONTENTOID_FILE_LIST` (put in with its files; an env var would hit the
+  kernel's 128 KiB per-string limit), its binds in `CONTENTOID_MOUNTS` (host, tab, container path;
+  output first) for scripts taking host paths, the output directory at `/contentoid/output` (no
+  mount, volume or file may be under `/contentoid`). Scripts
   report `moved` (`from`, `to`) and `removed` (`path`) messages besides the usual ones;
   a move rewrites the item's path. The first failure fails the download; a retry of a download in
   phase `:post_processing` keeps files and log and re-runs only post-processing (`Downloads.reset/2`).

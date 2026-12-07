@@ -14,7 +14,8 @@ defmodule Contentoid.FakeDocker do
     * anything else: reports progress, creates `video.mp4` in the host directory bound at
       `$CONTENTOID_OUTPUT`, reports it at its container path and exits 0
 
-  A post-processor's image `fake/post:KIND` acts on its files (`CONTENTOID_FILES`) instead:
+  A post-processor's image `fake/post:KIND` acts on its files (the file `CONTENTOID_FILE_LIST`
+  names, put in by the archive) instead:
   `move` reports each moved into the directory its first argument names (`/library` without one),
   `remove` reports each removed, `transcode` reports a new `/contentoid/output/video.mkv`, `fail`
   reports `ffmpeg failed` and exits 1, `hang` streams nothing until stopped or removed (137), and
@@ -88,7 +89,8 @@ defmodule Contentoid.FakeDocker do
 
     if present?(agent, body["Image"]) do
       id = conn.query_params["name"] || "container-#{System.unique_integer([:positive])}"
-      Agent.update(agent, &put_in(&1, [:containers, id], %{body: body, waiter: nil, ended?: false, removed?: false}))
+      container = %{body: body, files: %{}, waiter: nil, ended?: false, removed?: false}
+      Agent.update(agent, &put_in(&1, [:containers, id], container))
       send(Agent.get(agent, & &1.owner), {:docker, :created, body})
       conn |> Plug.Conn.put_status(201) |> Req.Test.json(%{"Id" => id})
     else
@@ -116,6 +118,8 @@ defmodule Contentoid.FakeDocker do
           for {name, :regular, _size, _mtime, mode, uid, _gid} <- table,
               do: {Path.join(root, to_string(name)), contents[name], mode, uid}
 
+        by_path = Map.new(files, fn {path, contents, _mode, _uid} -> {path, contents} end)
+        Agent.update(agent, &put_in(&1, [:containers, id, :files], by_path))
         send(Agent.get(agent, & &1.owner), {:docker, :archive, id, files})
         Plug.Conn.send_resp(conn, 200, "")
 
@@ -125,9 +129,9 @@ defmodule Contentoid.FakeDocker do
   end
 
   defp route(agent, "GET", ["v1.41", "containers", id, "logs"], conn) do
-    %{body: body} = container(agent, id)
+    %{body: body} = container = container(agent, id)
 
-    case behaviour(body) do
+    case behaviour(container) do
       :hang ->
         waiter = self()
 
@@ -161,7 +165,7 @@ defmodule Contentoid.FakeDocker do
 
   defp route(agent, "POST", ["v1.41", "containers", id, "wait"], conn) do
     status =
-      case {container(agent, id), behaviour(container(agent, id).body)} do
+      case {container(agent, id), behaviour(container(agent, id))} do
         {%{ended?: true}, _behaviour} -> 137
         {_container, :hang} -> 137
         {_container, {_output, status}} -> status
@@ -226,8 +230,11 @@ defmodule Contentoid.FakeDocker do
   end
 
   # `{output, exit_status}`, output as `{stream, text}` (1 stdout, 2 stderr), or `:hang`.
-  defp behaviour(%{"Image" => "fake/post:" <> kind, "Cmd" => [_script, "contentoid" | args]} = body) do
-    files = String.split(env(body, "CONTENTOID_FILES") || "", "\n", trim: true)
+  defp behaviour(%{
+         body: %{"Image" => "fake/post:" <> kind, "Cmd" => [_script, "contentoid" | args]} = body,
+         files: files
+       }) do
+    files = String.split(Map.get(files, env(body, "CONTENTOID_FILE_LIST"), ""), "\n", trim: true)
 
     case kind do
       "move" ->
@@ -251,7 +258,7 @@ defmodule Contentoid.FakeDocker do
     end
   end
 
-  defp behaviour(%{"Cmd" => [_script, "contentoid" | args]} = body) do
+  defp behaviour(%{body: %{"Cmd" => [_script, "contentoid" | args]} = body}) do
     url = Enum.join(args, " ")
     output = env(body, "CONTENTOID_OUTPUT")
 

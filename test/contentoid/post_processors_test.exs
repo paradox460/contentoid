@@ -19,6 +19,19 @@ defmodule Contentoid.PostProcessorsTest do
     assert "/contentoid/x is inside /contentoid, which Contentoid uses" in errors_on(changeset).mounts
   end
 
+  # The file list is put in at /contentoid/files, in the same archive as its files.
+  test "a file can't go under /contentoid, which Contentoid uses" do
+    changeset =
+      PostProcessor.changeset(%PostProcessor{}, %{
+        name: "Move",
+        image: "alpine",
+        script: "true",
+        files: [%{name: "files", directory: "/contentoid", contents: "x"}]
+      })
+
+    assert "/contentoid/files is inside /contentoid, which Contentoid uses" in errors_on(changeset).files
+  end
+
   # What the form sends when its last row is removed: only the drop marker.
   test "a downloader's assignments are replaced by the form's, an empty list clearing them" do
     post_processor = post_processor_fixture()

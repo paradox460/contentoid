@@ -428,10 +428,12 @@ defmodule Contentoid.Downloads.RunnerTest do
       assert {downloaded["Image"], moved["Image"], transcoded["Image"]} ==
                {downloader.image, move.image, transcode.image}
 
-      # Its arguments are "$@"; the files are one per line in CONTENTOID_FILES.
+      # Its arguments are "$@"; the files are listed, one per line, in the file CONTENTOID_FILE_LIST names.
       assert moved["Cmd"] == ["true", "contentoid", "/library"]
       assert "CONTENTOID_ARGUMENTS=/library" in moved["Env"]
-      assert "CONTENTOID_FILES=/contentoid/output/video.mp4" in moved["Env"]
+      assert "CONTENTOID_FILE_LIST=/contentoid/files" in moved["Env"]
+      refute Enum.any?(moved["Env"], &String.starts_with?(&1, "CONTENTOID_FILES="))
+      assert_received {:docker, :archive, _name, [{"/contentoid/files", "/contentoid/output/video.mp4\n", 0o444, 0}]}
       assert "CONTENTOID_URL=#{download.url}" in moved["Env"]
       assert transcoded["Cmd"] == ["true", "contentoid"]
       assert "#{root}/videos:/contentoid/output" in moved["HostConfig"]["Binds"]
@@ -614,6 +616,26 @@ defmodule Contentoid.Downloads.RunnerTest do
 
       assert :ok = perform_job(Worker, %{download_id: download.id})
       assert %Download{status: :completed, files: []} = Downloads.get_download!(download.id)
+    end
+
+    # One env string over 128 KiB fails exec with "argument list too long".
+    test "thousands of files reach it through the list, not the environment", %{root: root} do
+      remove = post_processor_fixture(%{image: "fake/post:remove"})
+      downloader = downloader_fixture(%{post_processor_assignments: assignments([remove])})
+      {:ok, running} = Downloads.mark_running(download_fixture(%{downloader_id: downloader.id}))
+      output_dir = Path.join(root, "videos")
+      File.mkdir_p!(output_dir)
+
+      files =
+        for n <- 1..2_000, do: Path.join([output_dir, "some artist", "#{n} a title long enough to add up.jpg"])
+
+      running = Downloads.record_progress(running, phase: :post_processing, output_dir: output_dir, files: files)
+
+      assert :ok = Runner.run(running)
+      assert [%{"Env" => env}] = created_bodies()
+      assert Enum.all?(env, &(byte_size(&1) < 131_072))
+      # The fake removed every file it read from the list.
+      assert %Download{status: :completed, files: []} = Downloads.get_download!(running.id)
     end
 
     # Its label, shown as the progress text while it runs, is the post-processor's name and all its

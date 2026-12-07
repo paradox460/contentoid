@@ -142,7 +142,7 @@ defmodule Contentoid.Downloads.Runner do
 
     container = container(downloader.image, downloader.script, args(download), env, binds)
 
-    case run_container(download, container, output, downloader.files) do
+    case run_container(download, container, output, config_files(downloader.files)) do
       {:error, message} -> fail(download, message)
       {output, exit_status} -> finish(download, output, exit_status)
     end
@@ -150,9 +150,9 @@ defmodule Contentoid.Downloads.Runner do
 
   # Runs `container` to its end under a watchdog, its log fed into `output`, with a writer saving
   # its progress and log as it goes (stopped, after a last write, before the runner moves on).
-  defp run_container(download, container, output, config_files) do
+  # `files` (`{path, contents}`) are put into the container before it starts.
+  defp run_container(download, container, output, files) do
     on_pull = fn image -> Downloads.record_progress(download, progress: nil, progress_text: "Pulling #{image}") end
-    files = for file <- config_files, do: {ConfigFile.path(file), file.contents}
     {:ok, writer} = Writer.start_link(download)
 
     watchdog = watch(Docker.container_name(download))
@@ -164,6 +164,8 @@ defmodule Contentoid.Downloads.Runner do
     :ok = Writer.stop(writer)
     result
   end
+
+  defp config_files(files), do: for(file <- files, do: {ConfigFile.path(file), file.contents})
 
   # A script's container: `/bin/sh -c script`, with `$0` "contentoid" and `argv` as "$@".
   defp container(image, script, argv, env, binds) do
@@ -353,8 +355,9 @@ defmodule Contentoid.Downloads.Runner do
   # `:utc_datetime` holds whole seconds.
   defp now, do: DateTime.utc_now(:second)
 
-  # The script gets the assignment's arguments as "$@" and the files in CONTENTOID_FILES, one per
-  # line; the assignment's mounts are bound after the post-processor's own.
+  # The script gets the assignment's arguments as "$@" and the files listed in CONTENTOID_FILE_LIST,
+  # a file in the container, one per line (an env var would hit the kernel's 128 KiB per-string
+  # limit); the assignment's mounts are bound after the post-processor's own.
   defp run_post_processor(download, %Assignment{post_processor: %PostProcessor{} = post_processor} = assignment, index) do
     name = label(assignment)
     mounts = post_processor.mounts ++ assignment.mounts
@@ -392,7 +395,7 @@ defmodule Contentoid.Downloads.Runner do
               "CONTENTOID_OUTPUT=#{PostProcessor.output_target()}",
               "CONTENTOID_DOWNLOAD_ID=#{download.id}",
               "CONTENTOID_DOWNLOADER=#{download.downloader_name}",
-              "CONTENTOID_FILES=#{Enum.join(container_files, "\n")}",
+              "CONTENTOID_FILE_LIST=#{PostProcessor.file_list()}",
               # Host path, tab, container path, a line per bind (the output first), so a script can
               # take host paths as arguments.
               "CONTENTOID_MOUNTS=#{Enum.map_join(path_map, "\n", fn {host, target} -> "#{host}\t#{target}" end)}"
@@ -400,8 +403,11 @@ defmodule Contentoid.Downloads.Runner do
 
           container = container(post_processor.image, post_processor.script, Assignment.argv(assignment), env, binds)
           output = %{output | download: download, steps: download.steps}
+          # Every line ends in "\n", so `read` gets the last one too; no files is an empty file.
+          list = Enum.map_join(container_files, &(&1 <> "\n"))
+          files = [{PostProcessor.file_list(), list} | config_files(post_processor.files)]
 
-          case run_container(download, container, output, post_processor.files) do
+          case run_container(download, container, output, files) do
             {:error, message} -> fail_step(download, index, named(name, message), nil)
             {output, exit_status} -> post_processed(download, index, name, output, exit_status)
           end

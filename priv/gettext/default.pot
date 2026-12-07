@@ -1228,11 +1228,6 @@ msgstr ""
 msgid "The URL is %{url} (and %{first}); a schedule's arguments are %{args}, split as a shell would (and %{arguments} as written)."
 msgstr ""
 
-#: lib/contentoid_web/live/post_processors_live/form.ex
-#, elixir-autogen, elixir-format
-msgid "The download's files (paths in this container) are one per line in %{files}."
-msgstr ""
-
 #: lib/contentoid_web/live/downloaders_live/form.ex
 #, elixir-autogen, elixir-format
 msgid "The output mount's path is %{output}."
@@ -1422,4 +1417,9 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgctxt "when a download was queued"
 msgid "Queued"
+msgstr ""
+
+#: lib/contentoid_web/live/post_processors_live/form.ex
+#, elixir-autogen, elixir-format
+msgid "The download's files (paths in this container) are listed one per line in the file %{list}."
 msgstr ""

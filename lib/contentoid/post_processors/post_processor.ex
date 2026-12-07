@@ -10,7 +10,8 @@ defmodule Contentoid.PostProcessors.PostProcessor do
   The script runs as `/bin/sh -c SCRIPT contentoid ARG…`: the assignment's arguments, split as a
   shell would, are `"$@"`. These are in its environment:
 
-    * `CONTENTOID_FILES` - the download's current files, as paths in this container, one per line
+    * `CONTENTOID_FILE_LIST` - `/contentoid/files`, a read-only file listing the download's current
+      files as paths in this container, one per line
     * `CONTENTOID_ARGUMENTS` - the assignment's arguments as written, unsplit
     * `CONTENTOID_OUTPUT` - `/contentoid/output`, the download's output directory, bound read-write
     * `CONTENTOID_DOWNLOAD_ID` - the download's id
@@ -43,6 +44,7 @@ defmodule Contentoid.PostProcessors.PostProcessor do
   @type t :: %__MODULE__{}
 
   @output_target "/contentoid/output"
+  @file_list "/contentoid/files"
 
   schema "post_processors" do
     field :name, :string
@@ -62,6 +64,9 @@ defmodule Contentoid.PostProcessors.PostProcessor do
   @doc "The container path of the download's output directory."
   def output_target, do: @output_target
 
+  @doc "The container path of the file listing the download's files, one per line."
+  def file_list, do: @file_list
+
   @doc """
   Validates a post-processor. Mounts, volumes and files take `mounts_sort`/`mounts_drop`,
   `volumes_sort`/`volumes_drop` and `files_sort`/`files_drop` (`Phoenix.Component.inputs_for/1`).
@@ -74,6 +79,7 @@ defmodule Contentoid.PostProcessors.PostProcessor do
     |> validate_required([:name, :priority, :trigger, :image, :script])
     |> Downloader.validate_container_fields()
     |> validate_reserved_targets()
+    |> validate_reserved_files()
     |> Downloader.validate_container_paths([@output_target])
     |> unique_constraint(:name)
   end
@@ -88,6 +94,24 @@ defmodule Contentoid.PostProcessors.PostProcessor do
       target ->
         add_error(changeset, :mounts, dgettext_noop("errors", "%{target} is inside /contentoid, which Contentoid uses"),
           target: target
+        )
+    end
+  end
+
+  defp validate_reserved_files(changeset) do
+    paths =
+      changeset
+      |> get_field(:files)
+      |> Enum.filter(&(&1.name && &1.directory))
+      |> Enum.map(&ConfigFile.path/1)
+
+    case Enum.find(paths, &reserved_target?/1) do
+      nil ->
+        changeset
+
+      path ->
+        add_error(changeset, :files, dgettext_noop("errors", "%{path} is inside /contentoid, which Contentoid uses"),
+          path: path
         )
     end
   end

@@ -263,3 +263,8 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "would cover the post-processor's file %{path}"
 msgstr ""
+
+#: lib/contentoid/post_processors/post_processor.ex
+#, elixir-autogen, elixir-format
+msgid "%{path} is inside /contentoid, which Contentoid uses"
+msgstr ""

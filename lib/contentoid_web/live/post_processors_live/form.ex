@@ -11,8 +11,8 @@ defmodule ContentoidWeb.PostProcessorsLive.Form do
 
   @starter_script ~S"""
   # "$@" are the arguments it's assigned with (on a downloader's or schedule's form). The download's
-  # files (paths in this container) are one per line in $CONTENTOID_FILES; $CONTENTOID_OUTPUT is its
-  # output directory.
+  # files (paths in this container) are listed one per line in the file $CONTENTOID_FILE_LIST;
+  # $CONTENTOID_OUTPUT is its output directory.
   # Report changes with one JSON object per line (anything else goes to the log), and exit 0 on
   # success. json quotes a value for them:
   json() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g; s/	/\\t/g')"; }
@@ -20,10 +20,10 @@ defmodule ContentoidWeb.PostProcessorsLive.Form do
   #   printf '{"contentoid": "removed", "path": %s}\n' "$(json "$deleted")"
   #   printf '{"contentoid": "file", "path": %s}\n' "$(json "$created")"
   #   printf '{"contentoid": "error", "message": %s}\n' "$(json "what went wrong")"
-  printf '%s\n' "$CONTENTOID_FILES" | while IFS= read -r file; do
+  while IFS= read -r file; do
     [ -n "$file" ] || continue
     :
-  done
+  done < "$CONTENTOID_FILE_LIST"
   """
 
   @impl true
@@ -214,8 +214,8 @@ defmodule ContentoidWeb.PostProcessorsLive.Form do
               )}
               {rich(
                 gettext(
-                  "The download's files (paths in this container) are one per line in %{files}.",
-                  files: code("$CONTENTOID_FILES")
+                  "The download's files (paths in this container) are listed one per line in the file %{list}.",
+                  list: code("$CONTENTOID_FILE_LIST")
                 )
               )}
               {rich(

@@ -123,6 +123,33 @@ would (quotes and backslashes, no expansion), so they're `"$@"`; `CONTENTOID_ARG
 as written, and there's no `CONTENTOID_URL`. A `file` it reports without a `url` is recorded
 without a URL.
 
+## Post-processors
+
+A post-processor (Post-processors page) is a Docker image and a shell script run after a download
+succeeds: to move its files, transcode them, delete duplicates. Assign it on a downloader's or a
+schedule's form, each assignment with its own arguments and mounts; a download runs every
+assignment of its downloader and schedule, highest priority first, each in its own container. One
+that runs "When the download has files" is skipped when the download got none.
+
+The script runs as `/bin/sh -c SCRIPT contentoid ARG…`, the assignment's arguments as `"$@"`. The
+download's files are listed one per line, as paths in the container, in a read-only file that
+`CONTENTOID_FILE_LIST` names (`/contentoid/files`):
+
+```sh
+while IFS= read -r file; do
+  [ -n "$file" ] || continue
+  # … act on "$file"
+done < "$CONTENTOID_FILE_LIST"
+```
+
+The output directory is bound at `$CONTENTOID_OUTPUT` (`/contentoid/output`), and
+`CONTENTOID_MOUNTS` maps host paths to container paths (host, tab, container, a line per bind), for
+scripts that take host paths as arguments. Besides the downloader messages it can report
+`{"contentoid": "moved", "from": …, "to": …}` and `{"contentoid": "removed", "path": …}`, so the
+download's record follows its files. It must exit 0; a failure fails the download and skips the
+post-processors after it, and retrying that download re-runs only post-processing. No mount, volume
+or file may be under `/contentoid`.
+
 ## Schedules and deferred downloads
 
 A **schedule** (Schedules page) downloads a URL again on a cron schedule, so a channel, playlist,
